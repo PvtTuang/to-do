@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:15
+    container_name: micro_db
+    restart: always
+    environment:
+      POSTGRES_USER: admindb
+      POSTGRES_PASSWORD: admindb1234
+      POSTGRES_DB: db_micro
+    ports:
+      - "5438:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admindb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    container_name: todo_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: admindb
+      DB_PASSWORD: admindb1234
+      DB_NAME: db_micro
+    ports:
+      - "8085:8080"
+    command: ["./todo-service"]
+
+volumes:
+  db_data:
